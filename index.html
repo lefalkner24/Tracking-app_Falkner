@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="Essentracker - Dein KI-gestützter Kalorien- & Makro-Tracker">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Essentracker">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+  <title>Essentracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Onboarding Screen -->
+    <div id="onboarding-screen" class="screen hidden">
+      <div class="onboarding-content">
+        <header class="onboarding-header">
+          <h1>Essentracker</h1>
+          <p class="subtitle">Dein KI-Kalorien- & Makro-Tracker</p>
+        </header>
+
+        <form id="onboarding-form" class="onboarding-form">
+          <div class="form-section">
+            <h2>Dein Profil</h2>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="gender">Geschlecht</label>
+                <select id="gender" required>
+                  <option value="">Wählen</option>
+                  <option value="male">Männlich</option>
+                  <option value="female">Weiblich</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="age">Alter</label>
+                <input type="number" id="age" min="10" max="100" placeholder="z.B. 25" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="height">Größe (cm)</label>
+                <input type="number" id="height" min="100" max="250" placeholder="z.B. 175" required>
+              </div>
+              <div class="form-group">
+                <label for="weight">Gewicht (kg)</label>
+                <input type="number" id="weight" min="30" max="200" step="0.1" placeholder="z.B. 70" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="goal">Ziel</label>
+              <select id="goal" required>
+                <option value="">Wählen</option>
+                <option value="lose">Abnehmen</option>
+                <option value="maintain">Gewicht halten</option>
+                <option value="gain">Muskeln aufbauen</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="activity">Aktivitätslevel</label>
+              <select id="activity" required>
+                <option value="">Wählen</option>
+                <option value="sedentary">Wenig Bewegung (Büro, wenig Sport)</option>
+                <option value="light">Leicht aktiv (1-3x Sport/Woche)</option>
+                <option value="moderate">Mittel aktiv (3-5x Sport/Woche)</option>
+                <option value="very">Sehr aktiv (täglich Sport/schwerer Job)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h2>KI-Einstellungen</h2>
+            <div class="form-group">
+              <label for="api-key">Google Gemini API Key</label>
+              <input type="password" id="api-key" placeholder="Dein API Key (optional)">
+              <p class="form-hint">Key wird nur lokal gespeichert. <a href="https://aistudio.google.com/apikey" target="_blank">Hier erstellen</a></p>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Starten</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Screen -->
+    <div id="dashboard-screen" class="screen hidden">
+      <header class="dashboard-header">
+        <h1>Heute</h1>
+        <button id="settings-btn" class="icon-btn" aria-label="Einstellungen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </header>
+
+      <main class="dashboard-main">
+        <!-- Progress Rings -->
+        <section class="progress-section">
+          <div class="progress-grid">
+            <div class="progress-ring-container" data-nutrient="calories">
+              <div class="progress-ring-wrapper">
+                <svg class="progress-ring-svg" viewBox="0 0 120 120">
+                  <circle class="progress-ring-bg" cx="60" cy="60" r="54"></circle>
+                  <circle class="progress-ring-fill" cx="60" cy="60" r="54" stroke-dasharray="339.29" stroke-dashoffset="339.29"></circle>
+                </svg>
+                <div class="progress-ring-content">
+                  <span class="progress-value" id="calories-eaten">0</span>
+                  <span class="progress-separator">/</span>
+                  <span class="progress-target" id="calories-target">0</span>
+                  <span class="progress-unit">kcal</span>
+                </div>
+              </div>
+              <div class="progress-label">
+                <span class="label-name">Kalorien</span>
+                <span class="label-remaining" id="calories-remaining">0 kcal</span>
+              </div>
+            </div>
+
+            <div class="progress-ring-container" data-nutrient="protein">
+              <div class="progress-ring-wrapper">
+                <svg class="progress-ring-svg" viewBox="0 0 120 120">
+                  <circle class="progress-ring-bg" cx="60" cy="60" r="54"></circle>
+                  <circle class="progress-ring-fill" cx="60" cy="60" r="54" stroke-dasharray="339.29" stroke-dashoffset="339.29"></circle>
+                </svg>
+                <div class="progress-ring-content">
+                  <span class="progress-value" id="protein-eaten">0</span>
+                  <span class="progress-separator">/</span>
+                  <span class="progress-target" id="protein-target">0</span>
+                  <span class="progress-unit">g</span>
+                </div>
+              </div>
+              <div class="progress-label">
+                <span class="label-name">Protein</span>
+                <span class="label-remaining" id="protein-remaining">0 g</span>
+              </div>
+            </div>
+
+            <div class="progress-ring-container" data-nutrient="carbs">
+              <div class="progress-ring-wrapper">
+                <svg class="progress-ring-svg" viewBox="0 0 120 120">
+                  <circle class="progress-ring-bg" cx="60" cy="60" r="54"></circle>
+                  <circle class="progress-ring-fill" cx="60" cy="60" r="54" stroke-dasharray="339.29" stroke-dashoffset="339.29"></circle>
+                </svg>
+                <div class="progress-ring-content">
+                  <span class="progress-value" id="carbs-eaten">0</span>
+                  <span class="progress-separator">/</span>
+                  <span class="progress-target" id="carbs-target">0</span>
+                  <span class="progress-unit">g</span>
+                </div>
+              </div>
+              <div class="progress-label">
+                <span class="label-name">Kohlenhydrate</span>
+                <span class="label-remaining" id="carbs-remaining">0 g</span>
+              </div>
+            </div>
+
+            <div class="progress-ring-container" data-nutrient="fat">
+              <div class="progress-ring-wrapper">
+                <svg class="progress-ring-svg" viewBox="0 0 120 120">
+                  <circle class="progress-ring-bg" cx="60" cy="60" r="54"></circle>
+                  <circle class="progress-ring-fill" cx="60" cy="60" r="54" stroke-dasharray="339.29" stroke-dashoffset="339.29"></circle>
+                </svg>
+                <div class="progress-ring-content">
+                  <span class="progress-value" id="fat-eaten">0</span>
+                  <span class="progress-separator">/</span>
+                  <span class="progress-target" id="fat-target">0</span>
+                  <span class="progress-unit">g</span>
+                </div>
+              </div>
+              <div class="progress-label">
+                <span class="label-name">Fett</span>
+                <span class="label-remaining" id="fat-remaining">0 g</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Meals List -->
+        <section class="meals-section">
+          <div class="section-header">
+            <h2>Mahlzeiten</h2>
+            <button id="add-meal-btn" class="btn btn-primary btn-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Mahlzeit</span>
+            </button>
+          </div>
+          <ul id="meals-list" class="meals-list">
+            <li class="empty-state">
+              <p>Noch keine Mahlzeiten heute</p>
+              <p class="empty-hint">Tippe auf + Mahlzeit um zu starten</p>
+            </li>
+          </ul>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-screen="dashboard">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-screen="history">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Historie</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- History Screen -->
+    <div id="history-screen" class="screen hidden">
+      <header class="dashboard-header">
+        <h1>Historie</h1>
+        <button id="settings-btn-history" class="icon-btn" aria-label="Einstellungen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </header>
+      <main class="history-main">
+        <ul id="history-list" class="history-list">
+          <li class="empty-state">
+            <p>Keine Einträge vorhanden</p>
+          </li>
+        </ul>
+      </main>
+      <nav class="bottom-nav">
+        <button class="nav-item" data-screen="dashboard">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item active" data-screen="history">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Historie</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Add Meal Modal -->
+    <div id="add-meal-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <header class="modal-header">
+          <h2>Mahlzeit hinzufügen</h2>
+          <button class="modal-close" aria-label="Schließen">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </header>
+
+        <div class="modal-tabs">
+          <button class="tab-btn active" data-tab="photo">📸 Foto</button>
+          <button class="tab-btn" data-tab="manual">✏️ Manuell</button>
+        </div>
+
+        <!-- Photo Tab -->
+        <div class="tab-panel active" data-tab="photo">
+          <div class="photo-input-area">
+            <input type="file" id="photo-input" accept="image/*" capture="environment" hidden>
+            <button id="camera-btn" class="btn btn-large btn-camera">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="12" r="4"></circle>
+              </svg>
+              <span>Foto aufnehmen oder wählen</span>
+            </button>
+            <div id="photo-preview" class="photo-preview hidden">
+              <img id="preview-img" src="" alt="Vorschau">
+              <button id="retake-btn" class="btn btn-secondary btn-small">Neu aufnehmen</button>
+            </div>
+          </div>
+
+          <div id="ai-result" class="ai-result hidden">
+            <h3>KI-Erkennung</h3>
+            <div class="ai-nutrients">
+              <div class="ai-nutrient">
+                <span class="ai-nutrient-label">Name</span>
+                <input type="text" id="ai-name" class="ai-nutrient-input">
+              </div>
+              <div class="ai-nutrient">
+                <span class="ai-nutrient-label">Kalorien</span>
+                <input type="number" id="ai-calories" class="ai-nutrient-input" step="1">
+              </div>
+              <div class="ai-nutrient">
+                <span class="ai-nutrient-label">Protein (g)</span>
+                <input type="number" id="ai-protein" class="ai-nutrient-input" step="0.1">
+              </div>
+              <div class="ai-nutrient">
+                <span class="ai-nutrient-label">Kohlenhydrate (g)</span>
+                <input type="number" id="ai-carbs" class="ai-nutrient-input" step="0.1">
+              </div>
+              <div class="ai-nutrient">
+                <span class="ai-nutrient-label">Fett (g)</span>
+                <input type="number" id="ai-fat" class="ai-nutrient-input" step="0.1">
+              </div>
+            </div>
+            <div class="ai-actions">
+              <button id="ai-save" class="btn btn-primary btn-full">Speichern</button>
+              <button id="ai-retry" class="btn btn-secondary btn-full">Erneut versuchen</button>
+            </div>
+          </div>
+
+          <div id="ai-loading" class="ai-loading hidden">
+            <div class="spinner"></div>
+            <p>Analysiere Foto...</p>
+          </div>
+
+          <div id="ai-error" class="ai-error hidden">
+            <p id="ai-error-message"></p>
+            <button id="ai-error-retry" class="btn btn-primary">Erneut versuchen</button>
+          </div>
+        </div>
+
+        <!-- Manual Tab -->
+        <div class="tab-panel" data-tab="manual">
+          <form id="manual-form" class="manual-form">
+            <div class="form-group">
+              <label for="manual-name">Name</label>
+              <input type="text" id="manual-name" placeholder="z.B. Hähnchen mit Reis" required>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="manual-calories">Kalorien (kcal)</label>
+                <input type="number" id="manual-calories" min="0" step="1" placeholder="0" required>
+              </div>
+              <div class="form-group">
+                <label for="manual-protein">Protein (g)</label>
+                <input type="number" id="manual-protein" min="0" step="0.1" placeholder="0" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="manual-carbs">Kohlenhydrate (g)</label>
+                <input type="number" id="manual-carbs" min="0" step="0.1" placeholder="0" required>
+              </div>
+              <div class="form-group">
+                <label for="manual-fat">Fett (g)</label>
+                <input type="number" id="manual-fat" min="0" step="0.1" placeholder="0" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Speichern</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content settings-content">
+        <header class="modal-header">
+          <h2>Einstellungen</h2>
+          <button class="modal-close" aria-label="Schließen">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </header>
+
+        <form id="settings-form" class="settings-form">
+          <div class="form-section">
+            <h3>Profil</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="settings-gender">Geschlecht</label>
+                <select id="settings-gender">
+                  <option value="male">Männlich</option>
+                  <option value="female">Weiblich</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="settings-age">Alter</label>
+                <input type="number" id="settings-age" min="10" max="100">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="settings-height">Größe (cm)</label>
+                <input type="number" id="settings-height" min="100" max="250">
+              </div>
+              <div class="form-group">
+                <label for="settings-weight">Gewicht (kg)</label>
+                <input type="number" id="settings-weight" min="30" max="200" step="0.1">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="settings-goal">Ziel</label>
+              <select id="settings-goal">
+                <option value="lose">Abnehmen</option>
+                <option value="maintain">Gewicht halten</option>
+                <option value="gain">Muskeln aufbauen</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="settings-activity">Aktivitätslevel</label>
+              <select id="settings-activity">
+                <option value="sedentary">Wenig Bewegung</option>
+                <option value="light">Leicht aktiv</option>
+                <option value="moderate">Mittel aktiv</option>
+                <option value="very">Sehr aktiv</option>
+              </select>
+            </div>
+
+            <div class="calculated-targets">
+              <h4>Berechnete Tagesziele</h4>
+              <div class="targets-grid">
+                <div class="target-item">
+                  <span class="target-value" id="target-calories">0</span>
+                  <span class="target-label">kcal</span>
+                </div>
+                <div class="target-item">
+                  <span class="target-value" id="target-protein">0</span>
+                  <span class="target-label">g Protein</span>
+                </div>
+                <div class="target-item">
+                  <span class="target-value" id="target-carbs">0</span>
+                  <span class="target-label">g Kohlenhydrate</span>
+                </div>
+                <div class="target-item">
+                  <span class="target-value" id="target-fat">0</span>
+                  <span class="target-label">g Fett</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Manuelle Ziel-Überschreibung</h3>
+              <p class="form-hint">Optional: Berechnete Werte manuell anpassen (bleeren für Auto)</p>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="override-calories">Kalorien (kcal)</label>
+                  <input type="number" id="override-calories" min="800" max="5000" step="1" placeholder="Auto">
+                </div>
+                <div class="form-group">
+                  <label for="override-protein">Protein (g)</label>
+                  <input type="number" id="override-protein" min="30" max="400" step="1" placeholder="Auto">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="override-carbs">Kohlenhydrate (g)</label>
+                  <input type="number" id="override-carbs" min="0" max="600" step="1" placeholder="Auto">
+                </div>
+                <div class="form-group">
+                  <label for="override-fat">Fett (g)</label>
+                  <input type="number" id="override-fat" min="20" max="200" step="1" placeholder="Auto">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>KI-Einstellungen</h3>
+            <div class="form-group">
+              <label for="settings-api-key">Google Gemini API Key</label>
+              <input type="password" id="settings-api-key" placeholder="API Key eingeben">
+              <p class="form-hint">Wird nur lokal im Browser gespeichert</p>
+            </div>
+          </div>
+
+          <div class="form-section danger-zone">
+            <h3>Daten</h3>
+            <button type="button" id="reset-data-btn" class="btn btn-danger">Alle Daten löschen</button>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Speichern</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content confirm-modal">
+        <h2>Mahlzeit löschen?</h2>
+        <p>Diese Aktion kann nicht rückgängig gemacht werden.</p>
+        <div class="confirm-actions">
+          <button id="confirm-cancel" class="btn btn-secondary">Abbrechen</button>
+          <button id="confirm-delete" class="btn btn-danger">Löschen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js')
+        .then(reg => console.log('SW registered:', reg.scope))
+        .catch(err => console.log('SW registration failed:', err));
+    }
+  </script>
+</body>
+</html>
